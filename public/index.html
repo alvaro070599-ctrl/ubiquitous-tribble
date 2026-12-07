@@ -192,6 +192,12 @@ input:focus{outline:none;border-color:var(--brown2)}
 }
 .toast.show{opacity:1}
 footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart-admin{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 5px;border-radius:6px}\n.heart-admin:focus-visible{outline:2px solid var(--gold)}\n.admin-results{margin-top:14px;background:#fffaf2;border-radius:12px;padding:12px;line-height:1.6;overflow-wrap:anywhere}\n.admin-list{max-height:34vh;overflow:auto;font-size:.88rem;margin-top:8px}
+.admin-image-tools{margin-top:18px;padding-top:14px;border-top:1px solid #e3d0b5}
+.admin-image-field{padding:10px 0;border-bottom:1px solid #e3d0b5}
+.admin-image-field label{margin:5px 0}
+.admin-image-field input[type=file]{font-size:.78rem;padding:8px;background:#fff}
+.admin-image-preview{display:block;max-width:100%;max-height:150px;object-fit:contain;margin:8px 0;border-radius:8px}
+.admin-image-status{font-size:.8rem;margin-top:5px}
 /* NOVA IDENTIDADE — AÇÃO ENTRE IRMÃOS IEDV GLOBAL */
 :root{
  --bg:#061b45; --bg2:#0b3472; --card:#0d2c60; --brown:#fff5d9; --brown2:#f2b72e;
@@ -385,10 +391,12 @@ function boot(CONFIG){
     const d = document.createElement('div');
     d.className='prize';
     const pic = document.createElement('div'); pic.className='pic'; pic.textContent=p.emoji;
-    if(p.img){
+    const customPrizeImage = CONFIG.PRIZE_IMAGES && CONFIG.PRIZE_IMAGES['premio'+(CONFIG.PRIZES.indexOf(p)+1)];
+    const prizeImageSrc = customPrizeImage || p.img;
+    if(prizeImageSrc){
       const img = new Image();
       img.onload = () => { pic.textContent=''; pic.appendChild(img); };
-      img.alt = p.name; img.src = p.img;
+      img.alt = p.name; img.src = prizeImageSrc;
     }
     const tag = document.createElement('div'); tag.className='tag';
     const pos = document.createElement('span'); pos.className='pos'; pos.textContent=p.pos;
@@ -516,7 +524,18 @@ function boot(CONFIG){
 
 fetch('/api/config',{cache:'no-store'})
   .then(r=>{ if(!r.ok) throw new Error('config'); return r.json(); })
-  .then(cfg=>boot(Object.assign({}, cfg, STATIC)))
+  .then(cfg=>{
+    const merged=Object.assign({},cfg,STATIC);
+    merged.PRIZE_IMAGES=cfg.PRIZE_IMAGES || {};
+    merged.LOGO_IMAGE=cfg.LOGO_IMAGE || null;
+    boot(merged);
+    if(merged.LOGO_IMAGE){
+      const mark=document.querySelector('.church-mark');
+      const logo=new Image(); logo.alt='Logo IEDV Global'; logo.src=merged.LOGO_IMAGE;
+      logo.style.cssText='width:100%;height:100%;object-fit:contain;';
+      mark.replaceChildren(logo);
+    }
+  })
   .catch(()=>{
     const g=document.getElementById('grid');
     g.textContent='Não foi possível carregar a rifa agora. Recarregue a página.';
@@ -582,6 +601,41 @@ fetch('/api/config',{cache:'no-store'})
         const none=document.createElement('p'); none.textContent='Ainda não há pedidos ativos no banco de dados. Números definidos manualmente na Vercel aparecem na lista acima, mas não têm nome de comprador associado.'; results.appendChild(none);
       }
       results.hidden=false;
+      const imageTools=document.createElement('section'); imageTools.className='admin-image-tools';
+      const imageHeading=document.createElement('p'); imageHeading.innerHTML='<strong>Atualizar imagens do site</strong>';
+      const imageHelp=document.createElement('p'); imageHelp.style.cssText='font-size:.8rem;margin:5px 0 10px'; imageHelp.textContent='Escolha a imagem em cada campo. Ela será salva e atualizada no site.';
+      imageTools.append(imageHeading,imageHelp);
+      const imageFields=[['premio1','Imagem do 1º prêmio'],['premio2','Imagem do 2º prêmio'],['premio3','Imagem do 3º prêmio'],['logo','Logo da igreja']];
+      imageFields.forEach(([key,labelText])=>{
+        const field=document.createElement('div'); field.className='admin-image-field';
+        const label=document.createElement('label'); label.textContent=labelText;
+        const input=document.createElement('input'); input.type='file'; input.accept='image/jpeg,image/png,image/webp';
+        const preview=document.createElement('img'); preview.className='admin-image-preview'; preview.alt='Prévia '+labelText; preview.hidden=true;
+        const status=document.createElement('p'); status.className='admin-image-status'; status.textContent='Nenhuma imagem selecionada.';
+        input.addEventListener('change',()=>{
+          const file=input.files && input.files[0]; if(!file) return;
+          if(!/^image\/(jpeg|png|webp)$/.test(file.type)){status.textContent='Use JPG, PNG ou WEBP.';input.value='';return;}
+          status.textContent='Preparando imagem…';
+          const reader=new FileReader(); reader.onload=()=>{
+            const source=new Image(); source.onload=async()=>{
+              const maxDim=1100,scale=Math.min(1,maxDim/Math.max(source.width,source.height));
+              const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+              canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+              let dataUrl=canvas.toDataURL('image/jpeg',.78);
+              if(dataUrl.length>600000)dataUrl=canvas.toDataURL('image/jpeg',.58);
+              preview.src=dataUrl;preview.hidden=false;status.textContent='Enviando e salvando…';
+              try{
+                const response=await fetch('/api/admin-images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass.value,key,dataUrl})});
+                const result=await response.json().catch(()=>({}));
+                if(!response.ok)throw new Error(result.error||'Falha ao salvar imagem.');
+                status.textContent='Imagem salva! Atualize a página principal para conferir.';
+              }catch(err){status.textContent=err.message||'Não foi possível salvar.';}
+            };source.onerror=()=>status.textContent='Não consegui abrir essa imagem.';source.src=reader.result;
+          };reader.onerror=()=>status.textContent='Falha ao ler o arquivo.';reader.readAsDataURL(file);
+        });
+        field.append(label,input,preview,status);imageTools.appendChild(field);
+      });
+      results.appendChild(imageTools);
     }catch(err){error.textContent=err.message || 'Falha ao consultar. Tente novamente.';}
     finally{login.disabled=false;login.textContent='Consultar números';}
   });
