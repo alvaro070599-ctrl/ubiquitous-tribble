@@ -375,10 +375,8 @@ function boot(CONFIG){
   const selected = new Set();
   const sold = new Set(CONFIG.SOLD_NUMBERS);
 
-  // Reservas feitas neste aparelho (aguardando confirmação)
-  let pending = [];
-  try { pending = JSON.parse(localStorage.getItem('rifa_pendentes')||'[]'); } catch(e){}
-  const pendingSet = new Set(pending);
+  // Remove reservas antigas guardadas localmente; o Neon é a fonte oficial dos números.
+  try { localStorage.removeItem('rifa_pendentes'); } catch(e){}
 
   /* textos do config */
   $('#totalN').textContent = CONFIG.TOTAL_NUMBERS;
@@ -413,7 +411,7 @@ function boot(CONFIG){
   for(let n=1;n<=CONFIG.TOTAL_NUMBERS;n++){
     const b = document.createElement('button');
     b.className='num'; b.type='button'; b.textContent=pad(n); b.dataset.n=n;
-    if(sold.has(n) || pendingSet.has(n)){ b.classList.add('sold'); b.disabled=true; }
+    if(sold.has(n)){ b.classList.add('sold'); b.disabled=true; }
     grid.appendChild(b);
   }
   grid.addEventListener('click', e=>{
@@ -488,10 +486,6 @@ function boot(CONFIG){
       $('#pixCode').textContent = currentPayload;
       const qr = $('#qr'); qr.textContent='';
       new QRCode(qr,{text:currentPayload,width:210,height:210,correctLevel:QRCode.CorrectLevel.M});
-
-      // reserva neste aparelho
-      nums.forEach(n=>pendingSet.add(n));
-      try{ localStorage.setItem('rifa_pendentes', JSON.stringify([...pendingSet])); }catch(e){}
 
       $('#step1').style.display='none'; $('#step2').style.display='';
       overlay.querySelector('.modal').scrollTop = 0;
