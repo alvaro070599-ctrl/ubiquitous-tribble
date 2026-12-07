@@ -566,8 +566,10 @@ fetch('/api/config',{cache:'no-store'})
   const error = document.getElementById('adminError');
   const results = document.getElementById('adminResults');
   const login = document.getElementById('adminLogin');
+  if(!overlay || !pass || !error || !results || !login) return;
+  function openPanel(){ overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); results.hidden=true; error.textContent=''; setTimeout(()=>pass.focus(),50); }
   function closePanel(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); pass.value=''; error.textContent=''; }
-  heart.addEventListener('click',()=>{ overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); results.hidden=true; error.textContent=''; pass.focus(); });
+  document.addEventListener('click',e=>{ const trigger=e.target && e.target.closest ? e.target.closest('#heartAdmin') : null; if(trigger){ e.preventDefault(); openPanel(); } },true);
   document.getElementById('adminClose').addEventListener('click',closePanel);
   overlay.addEventListener('click',e=>{if(e.target===overlay) closePanel();});
   pass.addEventListener('keydown',e=>{if(e.key==='Enter') login.click();});
