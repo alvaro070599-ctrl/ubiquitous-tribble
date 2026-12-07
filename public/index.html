@@ -198,7 +198,7 @@ footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart
 .admin-image-field input[type=file]{font-size:.78rem;padding:8px;background:#fff}
 .admin-image-preview{display:block;max-width:100%;max-height:150px;object-fit:contain;margin:8px 0;border-radius:8px}
 .admin-image-preview.square{display:block;width:100%;aspect-ratio:1/1;max-height:none;object-fit:cover;background:#0b3472}
-.admin-image-preview.logo-preview{width:min(100%,280px);height:130px;max-height:130px;object-fit:contain;background:#061b45;padding:8px}
+.admin-image-preview.logo-preview{width:min(100%,420px);height:160px;max-height:160px;object-fit:contain;background:transparent;padding:0}
 .admin-image-status{font-size:.8rem;margin-top:5px}
 /* NOVA IDENTIDADE — AÇÃO ENTRE IRMÃOS IEDV GLOBAL */
 :root{
@@ -535,8 +535,8 @@ fetch('/api/config',{cache:'no-store'})
       const mark=document.querySelector('.church-mark');
       const brandText=mark.nextElementSibling;
       const logo=new Image(); logo.alt='Logo IEDV Global'; logo.src=merged.LOGO_IMAGE;
-      mark.style.cssText='width:min(300px,75vw);height:auto;flex:0 0 auto;';
-      logo.style.cssText='display:block;width:100%;height:auto;max-height:110px;object-fit:contain;';
+      mark.style.cssText='display:block;width:min(520px,92vw);height:auto;flex:0 0 auto;background:transparent;';
+      logo.style.cssText='display:block;width:100%;height:auto;max-height:190px;object-fit:contain;background:transparent;';
       mark.replaceChildren(logo);
       if(brandText) brandText.style.display='none';
       document.querySelector('.church-brand').style.gap='0';
@@ -626,18 +626,27 @@ fetch('/api/config',{cache:'no-store'})
             const source=new Image(); source.onload=async()=>{
               const canvas=document.createElement('canvas');
               const ctx=canvas.getContext('2d');
+              let dataUrl;
               if(key!=='logo'){
                 const side=900; canvas.width=side; canvas.height=side;
                 const crop=Math.min(source.width,source.height);
                 const sx=(source.width-crop)/2, sy=(source.height-crop)/2;
                 ctx.drawImage(source,sx,sy,crop,crop,0,0,side,side);
+                dataUrl=canvas.toDataURL('image/jpeg',.78);
+                if(dataUrl.length>600000)dataUrl=canvas.toDataURL('image/jpeg',.58);
               }else{
-                const maxDim=1100,scale=Math.min(1,maxDim/Math.max(source.width,source.height));
-                canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
-                ctx.drawImage(source,0,0,canvas.width,canvas.height);
+                // Logo: preserve alpha/transparency and keep original proportions.
+                let maxDim=1400;
+                const drawLogo=()=>{
+                  const scale=Math.min(1,maxDim/Math.max(source.width,source.height));
+                  canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+                  ctx.clearRect(0,0,canvas.width,canvas.height);
+                  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+                  dataUrl=canvas.toDataURL('image/png');
+                };
+                drawLogo();
+                while(dataUrl.length>600000 && maxDim>500){maxDim-=200;drawLogo();}
               }
-              let dataUrl=canvas.toDataURL('image/jpeg',.78);
-              if(dataUrl.length>600000)dataUrl=canvas.toDataURL('image/jpeg',.58);
               preview.src=dataUrl;preview.hidden=false;status.textContent='Enviando e salvando…';
               try{
                 const response=await fetch('/api/admin-images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass.value,key,dataUrl})});
