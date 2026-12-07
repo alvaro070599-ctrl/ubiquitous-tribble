@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rifa em prol do casamento – Nicolly & João</title>
+<title>Ação entre Irmãos – IEDV Global</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -13,13 +13,11 @@
 /* Textos fixos da página (fotos e prêmios). Os dados sensíveis/variáveis vêm de /api/config
    e o Pix é gerado em /api/pix, com valores das variáveis de ambiente da Vercel. */
 const STATIC = {
-  COUPLE_PHOTO: "img/casal.jpg",
+  COUPLE_PHOTO: "",
   PRIZES: [
-    { pos: "1º", name: "Air Fryer",                                 img: "img/premio1.jpg", emoji: "🍟" },
-    { pos: "2º", name: "Cesta especial",                            img: "img/premio2.jpg", emoji: "🧺" },
-    { pos: "3º", name: "Pipoqueira",                                img: "img/premio3.jpg", emoji: "🍿" },
-    { pos: "4º", name: "Perfume + Babyliss",                        img: "img/premio4.jpg", emoji: "💐" },
-    { pos: "5º", name: "Jogo de facas + jogo de jantar (12 peças)", img: "img/premio5.jpg", emoji: "🍽️" }
+    { pos: "1º", name: "2 Canecas + Torradeira + Panetone + Jarra Elétrica", img: "", emoji: "☕" },
+    { pos: "2º", name: "Limpeza de Máquina de Lavar — R$ 300,00", img: "", emoji: "🫧" },
+    { pos: "3º", name: "Cesta Especial com Cuia, Térmica e Acompanhamentos", img: "", emoji: "🧉" }
   ]
 };
 </script>
@@ -194,25 +192,89 @@ input:focus{outline:none;border-color:var(--brown2)}
 }
 .toast.show{opacity:1}
 footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart-admin{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 5px;border-radius:6px}\n.heart-admin:focus-visible{outline:2px solid var(--gold)}\n.admin-results{margin-top:14px;background:#fffaf2;border-radius:12px;padding:12px;line-height:1.6;overflow-wrap:anywhere}\n.admin-list{max-height:34vh;overflow:auto;font-size:.88rem;margin-top:8px}
+/* NOVA IDENTIDADE — AÇÃO ENTRE IRMÃOS IEDV GLOBAL */
+:root{
+ --bg:#061b45; --bg2:#0b3472; --card:#0d2c60; --brown:#fff5d9; --brown2:#f2b72e;
+ --gold:#ffd45c; --text:#f7f4ed; --ok:#4f7a4a; --sold:#536987;
+}
+body{
+ color:var(--text); background:radial-gradient(ellipse at 50% 0%,#1674d2 0%,#08295d 45%,#03112f 100%);
+}
+.wrap{max-width:900px}
+header.hero{padding:28px 0 12px}
+.church-brand{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;margin:0 auto 16px;font-family:'Poppins',sans-serif}
+.church-mark{width:54px;height:54px;color:#fff}
+.church-mark svg{width:100%;height:100%}
+.church-brand strong{display:block;font-size:1.7rem;line-height:1;font-weight:700;letter-spacing:.08em}
+.church-brand span{display:block;font-size:.78rem;letter-spacing:.28em}
+.names{color:#fff}
+.title-row{margin-top:10px}
+.rifa{font-size:clamp(2.8rem,12vw,5.8rem);color:#ffd34e;text-shadow:0 3px 0 #9a5d08,0 7px 18px #00102b;letter-spacing:0}
+.sub{color:#081a3d;background:linear-gradient(90deg,#e8a91c,#ffe68a,#d99a14);padding:9px 12px;border-radius:10px;letter-spacing:.04em;font-size:clamp(.75rem,3vw,1.15rem);box-shadow:0 5px 0 #8a5b0d}
+.script{color:#fff;font-size:clamp(2rem,7vw,3.4rem);margin-top:12px;text-shadow:0 2px 10px #00102b}
+.intro{color:#f8f3e5;max-width:650px;font-size:1rem}
+.ribbon{background:linear-gradient(90deg,#a96a07,#ffdc67,#a96a07);color:#071a3e;border:1px solid #ffe89c;box-shadow:0 5px 18px #00102b;font-family:'Playfair Display',serif;font-size:1.35rem;letter-spacing:.06em}
+.prizes{gap:18px 14px;margin-top:24px}
+.prize{grid-column:span 2!important;background:linear-gradient(145deg,#0c3e86,#061a43);border:1px solid rgba(255,211,78,.7);border-radius:16px;padding:12px 10px 18px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.prize .pic{aspect-ratio:1.15/1;background:radial-gradient(circle at 50% 30%,#2b76c8,#08265b);border:1px solid rgba(255,218,91,.35);font-size:clamp(3.2rem,10vw,5rem);border-radius:12px}
+.prize .tag{margin:10px 0 0;background:transparent;color:#fff5d9;box-shadow:none;padding:0;font-size:1rem;align-items:flex-start}
+.prize .pos{background:linear-gradient(145deg,#ffe17a,#c98a12);color:#071a3e;box-shadow:0 2px 8px #00102b}
+.info{background:linear-gradient(90deg,#0a3476,#1455a5);border:1px solid #e8b935;color:#fff;border-radius:18px;box-shadow:0 8px 20px #00102b}
+.info .big{color:#ffdb66}
+.info .div{background:rgba(255,220,102,.5)}
+.draw{color:#fff}
+.draw .pill{background:#0c3472;border:1px solid rgba(255,211,78,.5);color:#fff}
+h2.section{color:#ffdb66}
+.hint{color:#f6f0df}
+.legend{color:#fff}
+.i-free{background:#f9f3e5;border-color:#f3bd38}
+.i-sel{background:#eeb52e}
+.i-sold{background:#536987}
+.grid{background:rgba(2,14,43,.45);border:1px solid rgba(255,211,78,.25)}
+.num{background:#f9f3e5;color:#09224e;border-color:#e7b431}
+.num.sel{background:#dca21a;color:#071a3e;border-color:#ffd75b}
+.num.sold{background:#536987;color:#e4e8ed;border-color:#536987}
+.closing{color:#ffdb66}
+.bar{background:rgba(5,25,62,.97);border-top:1px solid #e5b42f;box-shadow:0 -6px 22px rgba(0,0,0,.35)}
+.bar .t{color:#fff}.bar .t b{color:#ffdb66}
+.btn{background:linear-gradient(90deg,#ffd45c,#bd7e0b);color:#071a3e;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.btn.ghost{background:transparent;color:#08224f;border-color:#b47d13}
+.btn.green{background:linear-gradient(90deg,#4f9a5a,#2f7a3f);color:white}
+.modal{background:#f8f0df;color:#563a20}
+.modal h3,.modal label{color:#563a20}
+.chip{background:#174b91;color:#fff}
+.sum{background:#f0dfbd}
+.sum b{color:#14366c}
+input{border-color:#d5b477}
+footer{color:#fff}
+@media(max-width:520px){
+ .prize{grid-column:span 3!important}
+ .prize .tag{font-size:.83rem}
+ .church-mark{width:44px;height:44px}
+ .church-brand strong{font-size:1.4rem}
+}
+
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <header>
-    <div class="names">NICOLLY &amp; JOÃO</div>
+  <header class="hero">
+    <div class="church-brand">
+      <div class="church-mark" aria-label="Símbolo IEDV Global">
+        <svg viewBox="0 0 100 100" role="img" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 18 C34 37 37 47 50 61 C63 47 66 37 50 18Z M39 43 C25 57 38 72 50 81 C62 72 75 57 61 43 C62 59 56 65 50 69 C44 65 38 59 39 43Z" fill="currentColor"/></svg>
+      </div>
+      <div><strong>IEDV</strong><span>GLOBAL</span></div>
+    </div>
     <div class="title-row">
       <div class="title-text">
-        <div class="rifa">RIFA</div>
-        <div class="sub">EM PROL DO NOSSO</div>
-        <div class="script">casamento</div>
-      </div>
-      <div class="polaroid">
-        <div class="ph" id="couplePh">💍</div>
+        <div class="rifa">AÇÃO ENTRE<br>IRMÃOS</div>
+        <div class="sub">EM PROL DA OBRA DA IGREJA IEDV</div>
+        <div class="script">Juntos fazemos a diferença!</div>
       </div>
     </div>
-    <p class="intro">Estamos arrecadando fundos para realizar o sonho do nosso casamento e contamos com a tua ajuda!</p>
-    <div class="ribbon">5 PRÊMIOS INCRÍVEIS</div>
+    <p class="intro">Participe desta bênção! Concorra a prêmios especiais e contribua com a obra da nossa igreja.</p>
+    <div class="ribbon">3 PRÊMIOS INCRÍVEIS</div>
   </header>
 
   <section class="prizes" id="prizes"></section>
@@ -237,8 +299,8 @@ footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart
   </div>
   <div class="grid" id="grid"></div>
 
-  <div class="closing">Cada número nos aproxima desse sonho!</div>
-  <footer>Agradecemos de coração por cada contribuição! <button type="button" class="heart-admin" id="heartAdmin" aria-label="Acesso administrativo da rifa" title="Acesso administrativo">♡</button></footer>
+  <div class="closing">Faça parte desta bênção!</div>
+  <footer>Cada contribuição faz a diferença! · 2 Coríntios 9:7 <button type="button" class="heart-admin" id="heartAdmin" aria-label="Acesso administrativo da rifa" title="Acesso administrativo">♡</button></footer>
 </div>
 
 <!-- BARRA FIXA -->
@@ -316,23 +378,18 @@ function boot(CONFIG){
   $('#drawDate').textContent = CONFIG.DRAW_DATE;
   $('#insta').textContent = CONFIG.INSTAGRAM;
 
-  /* foto do casal */
-  (function(){
-    const img = new Image();
-    img.onload = () => { const ph=$('#couplePh'); ph.textContent=''; ph.appendChild(img); };
-    img.alt = 'Nicolly e João';
-    img.src = CONFIG.COUPLE_PHOTO;
-  })();
-
+  /* Identidade visual da ação entre irmãos */
   /* prêmios */
   const prizesEl = $('#prizes');
   CONFIG.PRIZES.forEach(p=>{
     const d = document.createElement('div');
     d.className='prize';
     const pic = document.createElement('div'); pic.className='pic'; pic.textContent=p.emoji;
-    const img = new Image();
-    img.onload = () => { pic.textContent=''; pic.appendChild(img); };
-    img.alt = p.name; img.src = p.img;
+    if(p.img){
+      const img = new Image();
+      img.onload = () => { pic.textContent=''; pic.appendChild(img); };
+      img.alt = p.name; img.src = p.img;
+    }
     const tag = document.createElement('div'); tag.className='tag';
     const pos = document.createElement('span'); pos.className='pos'; pos.textContent=p.pos;
     const nm = document.createElement('span'); nm.textContent=p.name;
