@@ -569,7 +569,7 @@ fetch('/api/config',{cache:'no-store'})
   if(!overlay || !pass || !error || !results || !login) return;
   function openPanel(){ overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); results.hidden=true; error.textContent=''; setTimeout(()=>pass.focus(),50); }
   function closePanel(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); pass.value=''; error.textContent=''; }
-  document.addEventListener('click',e=>{ const trigger=e.target && e.target.closest ? e.target.closest('#heartAdmin') : null; if(trigger){ e.preventDefault(); openPanel(); } },true);
+  heart.addEventListener('click',function(e){ e.preventDefault(); openPanel(); });
   document.getElementById('adminClose').addEventListener('click',closePanel);
   overlay.addEventListener('click',e=>{if(e.target===overlay) closePanel();});
   pass.addEventListener('keydown',e=>{if(e.key==='Enter') login.click();});
@@ -594,13 +594,15 @@ fetch('/api/config',{cache:'no-store'})
           card.style.cssText='border-top:1px solid #e3d0b5;padding:10px 0;font-size:.85rem';
           const name=document.createElement('p'); const strong=document.createElement('strong');
           strong.textContent=order.customerName || 'Nome não informado'; name.appendChild(strong);
+          const phone=document.createElement('p');
+          phone.textContent='WhatsApp: '+(order.customerPhone || 'Não informado');
           const nums=document.createElement('p');
           nums.textContent='Números: '+order.numbers.map(n=>String(n).padStart(3,'0')).join(', ');
           const amount=document.createElement('p');
           amount.textContent='Valor: '+Number(order.amount).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
           const status=document.createElement('p');
           status.textContent='Situação: '+(order.status==='paid'||order.status==='legacy_paid'?'Pago':(order.status==='sold_on_qr'?'Vendido no sistema — QR gerado, pagamento não verificado':'Outro'));
-          card.append(name,nums,amount,status); results.appendChild(card);
+          card.append(name,phone,nums,amount,status); results.appendChild(card);
         });
       } else {
         const none=document.createElement('p'); none.textContent='Ainda não há pedidos ativos no banco de dados. Números definidos manualmente na Vercel aparecem na lista acima, mas não têm nome de comprador associado.'; results.appendChild(none);
