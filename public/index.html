@@ -189,7 +189,11 @@ input:focus{outline:none;border-color:var(--brown2)}
   padding:10px 18px;border-radius:24px;font-size:.88rem;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s
 }
 .toast.show{opacity:1}
-footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart-admin{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 5px;border-radius:6px}\n.heart-admin:focus-visible{outline:2px solid var(--gold)}\n.admin-results{margin-top:14px;background:#fffaf2;border-radius:12px;padding:12px;line-height:1.6;overflow-wrap:anywhere}\n.admin-list{max-height:34vh;overflow:auto;font-size:.88rem;margin-top:8px}
+footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}
+.heart-admin{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 5px;border-radius:6px}
+.heart-admin:focus-visible{outline:2px solid var(--gold)}
+.admin-results{margin-top:14px;background:#fffaf2;border-radius:12px;padding:12px;line-height:1.6;overflow-wrap:anywhere}
+.admin-list{max-height:34vh;overflow:auto;font-size:.88rem;margin-top:8px}
 .admin-image-tools{margin-top:18px;padding-top:14px;border-top:1px solid #e3d0b5}
 .admin-image-field{padding:10px 0;border-bottom:1px solid #e3d0b5}
 .admin-image-field label{margin:5px 0}
@@ -625,7 +629,9 @@ fetch('/api/config',{cache:'no-store'})
                 const scale=Math.min(1,maxDim/Math.max(source.width,source.height));
                 canvas.width=Math.max(1,Math.round(source.width*scale));
                 canvas.height=Math.max(1,Math.round(source.height*scale));
-                ctx.clearRect(0,0,canvas.width,canvas.height);\n                ctx.drawImage(source,0,0,canvas.width,canvas.height);\n                dataUrl=canvas.toDataURL('image/png');
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                ctx.drawImage(source,0,0,canvas.width,canvas.height);
+                dataUrl=canvas.toDataURL('image/png');
               }else{
                 // Logo: preserve alpha/transparency and keep original proportions.
                 let maxDim=1400;
