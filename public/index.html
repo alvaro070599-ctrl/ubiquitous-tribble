@@ -629,47 +629,42 @@ fetch('/api/config',{cache:'no-store'})
               const canvas=document.createElement('canvas');
               const ctx=canvas.getContext('2d');
               let dataUrl;
-              if(key!=='logo'){
-                const maxDim=1400;
+              // Converte e comprime todas as imagens em WebP para evitar falhas no limite de envio.
+              let maxDim=1400;
+              const drawImageAtSize=()=>{
                 const scale=Math.min(1,maxDim/Math.max(source.width,source.height));
                 canvas.width=Math.max(1,Math.round(source.width*scale));
                 canvas.height=Math.max(1,Math.round(source.height*scale));
                 ctx.clearRect(0,0,canvas.width,canvas.height);
                 ctx.drawImage(source,0,0,canvas.width,canvas.height);
-                dataUrl=canvas.toDataURL('image/png');
-              }else{
-                // Logo: preserve alpha/transparency and keep original proportions.
-                let maxDim=1400;
-                const drawLogo=()=>{
-                  const scale=Math.min(1,maxDim/Math.max(source.width,source.height));
-                  canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
-                  ctx.clearRect(0,0,canvas.width,canvas.height);
-                  ctx.drawImage(source,0,0,canvas.width,canvas.height);
-                  dataUrl=canvas.toDataURL('image/png');
-                };
-                drawLogo();
-                // Recorta margens transparentes da arte para o logo ocupar melhor o espaço.
+              };
+              drawImageAtSize();
+              // Para o logo, corta as margens transparentes sem perder a transparência.
+              if(key==='logo'){
                 try{
                   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-                  const data=pixels.data; let left=canvas.width,top=canvas.height,right=-1,bottom=-1;
+                  const data=pixels.data;let left=canvas.width,top=canvas.height,right=-1,bottom=-1;
                   for(let y=0;y<canvas.height;y+=2){for(let x=0;x<canvas.width;x+=2){
-                    const alpha=data[(y*canvas.width+x)*4+3];
-                    if(alpha>12){if(x<left)left=x;if(y<top)top=y;if(x>right)right=x;if(y>bottom)bottom=y;}
+                    if(data[(y*canvas.width+x)*4+3]>12){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
                   }}
-                  if(right>=left && bottom>=top){
+                  if(right>=left&&bottom>=top){
                     const pad=Math.max(2,Math.round(Math.max(right-left,bottom-top)*.025));
-                    left=Math.max(0,left-pad);top=Math.max(0,top-pad);
-                    right=Math.min(canvas.width-1,right+pad);bottom=Math.min(canvas.height-1,bottom+pad);
+                    left=Math.max(0,left-pad);top=Math.max(0,top-pad);right=Math.min(canvas.width-1,right+pad);bottom=Math.min(canvas.height-1,bottom+pad);
                     const cropped=ctx.getImageData(left,top,right-left+1,bottom-top+1);
                     const temp=document.createElement('canvas');temp.width=cropped.width;temp.height=cropped.height;
-                    temp.getContext('2d').putImageData(cropped,0,0);
-                    canvas.width=temp.width;canvas.height=temp.height;
+                    temp.getContext('2d').putImageData(cropped,0,0);canvas.width=temp.width;canvas.height=temp.height;
                     ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(temp,0,0);
-                    dataUrl=canvas.toDataURL('image/png');
                   }
                 }catch(e){}
-                while(dataUrl.length>600000 && maxDim>500){maxDim-=200;drawLogo();}
               }
+              let quality=0.82;
+              dataUrl=canvas.toDataURL('image/webp',quality);
+              while(dataUrl.length>580000 && maxDim>400){
+                if(quality>0.5){quality=Math.max(0.5,quality-0.08);}
+                else{maxDim-=200;quality=0.82;drawImageAtSize();}
+                dataUrl=canvas.toDataURL('image/webp',quality);
+              }
+              if(dataUrl.length>600000){status.textContent='Não consegui reduzir essa imagem o suficiente. Tente uma imagem menor.';return;}
               preview.src=dataUrl;preview.hidden=false;status.textContent='Enviando e salvando…';
               try{
                 const response=await fetch('/api/admin-images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass.value,key,dataUrl})});
