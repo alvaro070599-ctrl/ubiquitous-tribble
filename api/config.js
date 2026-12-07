@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
   }
   const c = readConfig();
   try {
-    let soldNumbers = [...new Set([...c.soldNumbers, 47])];
+    let soldNumbers = [...c.soldNumbers];
     let images = {};
     if (process.env.DATABASE_URL) {
       const pool = getPool();
