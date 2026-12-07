@@ -72,7 +72,7 @@ header{text-align:center;padding:34px 0 10px;position:relative}
   box-shadow:inset 0 0 0 1px rgba(91,51,32,.08);
 }
 .prize:nth-child(n+4) .pic{aspect-ratio:1.35/1}
-.prize .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.prize .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .prize .tag{
   display:flex;align-items:center;gap:8px;margin:-18px 4px 0;position:relative;
   background:rgba(234,216,191,.96);border-radius:30px;padding:4px 12px 4px 4px;
@@ -197,7 +197,7 @@ footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart
 .admin-image-field label{margin:5px 0}
 .admin-image-field input[type=file]{font-size:.78rem;padding:8px;background:#fff}
 .admin-image-preview{display:block;max-width:100%;max-height:150px;object-fit:contain;margin:8px 0;border-radius:8px}
-.admin-image-preview.square{display:block;width:100%;aspect-ratio:1/1;max-height:none;object-fit:cover;background:#0b3472}
+.admin-image-preview.square{display:block;width:100%;aspect-ratio:1/1;max-height:none;object-fit:contain;background:#0b3472}
 .admin-image-preview.logo-preview{width:min(100%,420px);height:160px;max-height:160px;object-fit:contain;background:transparent;padding:0}
 .admin-image-status{font-size:.8rem;margin-top:5px}
 /* NOVA IDENTIDADE — AÇÃO ENTRE IRMÃOS IEDV GLOBAL */
@@ -603,7 +603,7 @@ fetch('/api/config',{cache:'no-store'})
       results.hidden=false;
       const imageTools=document.createElement('section'); imageTools.className='admin-image-tools';
       const imageHeading=document.createElement('p'); imageHeading.innerHTML='<strong>Atualizar imagens do site</strong>';
-      const imageHelp=document.createElement('p'); imageHelp.style.cssText='font-size:.8rem;margin:5px 0 10px'; imageHelp.textContent='As fotos dos prêmios são ajustadas automaticamente para um quadrado, cortando as bordas para preencher o espaço. O logo mantém seu formato e proporção.';
+      const imageHelp=document.createElement('p'); imageHelp.style.cssText='font-size:.8rem;margin:5px 0 10px'; imageHelp.textContent='As fotos dos prêmios aparecem inteiras dentro do quadrado, sem cortar as bordas. O logo mantém seu formato e proporção.';
       imageTools.append(imageHeading,imageHelp);
       const imageFields=[['premio1','Imagem do 1º prêmio'],['premio2','Imagem do 2º prêmio'],['premio3','Imagem do 3º prêmio'],['logo','Logo da igreja']];
       imageFields.forEach(([key,labelText])=>{
@@ -623,10 +623,11 @@ fetch('/api/config',{cache:'no-store'})
               let dataUrl;
               if(key!=='logo'){
                 const side=900; canvas.width=side; canvas.height=side;
-                const crop=Math.min(source.width,source.height);
-                const sx=(source.width-crop)/2, sy=(source.height-crop)/2;
-                ctx.drawImage(source,sx,sy,crop,crop,0,0,side,side);
-                dataUrl=canvas.toDataURL('image/jpeg',.78);
+                ctx.fillStyle='#0b3472'; ctx.fillRect(0,0,side,side);
+                const scale=Math.min(side/source.width,side/source.height);
+                const width=source.width*scale, height=source.height*scale;
+                ctx.drawImage(source,(side-width)/2,(side-height)/2,width,height);
+                dataUrl=canvas.toDataURL('image/jpeg',.88);
                 if(dataUrl.length>600000)dataUrl=canvas.toDataURL('image/jpeg',.58);
               }else{
                 // Logo: preserve alpha/transparency and keep original proportions.
