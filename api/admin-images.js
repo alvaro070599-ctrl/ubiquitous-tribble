@@ -23,8 +23,8 @@ module.exports = async (req, res) => {
   if (!['premio1', 'premio2', 'premio3', 'logo'].includes(key)) {
     return res.status(400).json({ error: 'Campo de imagem inválido.' });
   }
-  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(dataUrl) || dataUrl.length > 650000) {
-    return res.status(400).json({ error: 'Imagem inválida ou muito grande. Escolha JPG, PNG ou WEBP com até aproximadamente 450 KB.' });
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(dataUrl) || dataUrl.length > 900000) {
+    return res.status(400).json({ error: 'Imagem inválida ou muito grande. Escolha JPG, PNG ou WEBP com até aproximadamente 650 KB.' });
   }
 
   try {
