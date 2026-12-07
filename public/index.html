@@ -197,6 +197,8 @@ footer{text-align:center;font-size:.8rem;margin:34px 0 10px;opacity:.85}\n.heart
 .admin-image-field label{margin:5px 0}
 .admin-image-field input[type=file]{font-size:.78rem;padding:8px;background:#fff}
 .admin-image-preview{display:block;max-width:100%;max-height:150px;object-fit:contain;margin:8px 0;border-radius:8px}
+.admin-image-preview.square{display:block;width:100%;aspect-ratio:1/1;max-height:none;object-fit:cover;background:#0b3472}
+.admin-image-preview.logo-preview{width:min(100%,280px);height:130px;max-height:130px;object-fit:contain;background:#061b45;padding:8px}
 .admin-image-status{font-size:.8rem;margin-top:5px}
 /* NOVA IDENTIDADE — AÇÃO ENTRE IRMÃOS IEDV GLOBAL */
 :root{
@@ -222,7 +224,7 @@ header.hero{padding:28px 0 12px}
 .ribbon{background:linear-gradient(90deg,#a96a07,#ffdc67,#a96a07);color:#071a3e;border:1px solid #ffe89c;box-shadow:0 5px 18px #00102b;font-family:'Playfair Display',serif;font-size:1.35rem;letter-spacing:.06em}
 .prizes{gap:18px 14px;margin-top:24px}
 .prize{grid-column:span 2!important;background:linear-gradient(145deg,#0c3e86,#061a43);border:1px solid rgba(255,211,78,.7);border-radius:16px;padding:12px 10px 18px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
-.prize .pic{aspect-ratio:1.15/1;background:radial-gradient(circle at 50% 30%,#2b76c8,#08265b);border:1px solid rgba(255,218,91,.35);font-size:clamp(3.2rem,10vw,5rem);border-radius:12px}
+.prize .pic{aspect-ratio:1/1;background:radial-gradient(circle at 50% 30%,#2b76c8,#08265b);border:1px solid rgba(255,218,91,.35);font-size:clamp(3.2rem,10vw,5rem);border-radius:12px}
 .prize .tag{margin:10px 0 0;background:transparent;color:#fff5d9;box-shadow:none;padding:0;font-size:1rem;align-items:flex-start}
 .prize .pos{background:linear-gradient(145deg,#ffe17a,#c98a12);color:#071a3e;box-shadow:0 2px 8px #00102b}
 .info{background:linear-gradient(90deg,#0a3476,#1455a5);border:1px solid #e8b935;color:#fff;border-radius:18px;box-shadow:0 8px 20px #00102b}
@@ -531,9 +533,13 @@ fetch('/api/config',{cache:'no-store'})
     boot(merged);
     if(merged.LOGO_IMAGE){
       const mark=document.querySelector('.church-mark');
+      const brandText=mark.nextElementSibling;
       const logo=new Image(); logo.alt='Logo IEDV Global'; logo.src=merged.LOGO_IMAGE;
-      logo.style.cssText='width:100%;height:100%;object-fit:contain;';
+      mark.style.cssText='width:min(300px,75vw);height:auto;flex:0 0 auto;';
+      logo.style.cssText='display:block;width:100%;height:auto;max-height:110px;object-fit:contain;';
       mark.replaceChildren(logo);
+      if(brandText) brandText.style.display='none';
+      document.querySelector('.church-brand').style.gap='0';
     }
   })
   .catch(()=>{
@@ -603,14 +609,14 @@ fetch('/api/config',{cache:'no-store'})
       results.hidden=false;
       const imageTools=document.createElement('section'); imageTools.className='admin-image-tools';
       const imageHeading=document.createElement('p'); imageHeading.innerHTML='<strong>Atualizar imagens do site</strong>';
-      const imageHelp=document.createElement('p'); imageHelp.style.cssText='font-size:.8rem;margin:5px 0 10px'; imageHelp.textContent='Escolha a imagem em cada campo. Ela será salva e atualizada no site.';
+      const imageHelp=document.createElement('p'); imageHelp.style.cssText='font-size:.8rem;margin:5px 0 10px'; imageHelp.textContent='As fotos dos prêmios são ajustadas automaticamente para um quadrado, cortando as bordas para preencher o espaço. O logo mantém seu formato e proporção.';
       imageTools.append(imageHeading,imageHelp);
       const imageFields=[['premio1','Imagem do 1º prêmio'],['premio2','Imagem do 2º prêmio'],['premio3','Imagem do 3º prêmio'],['logo','Logo da igreja']];
       imageFields.forEach(([key,labelText])=>{
         const field=document.createElement('div'); field.className='admin-image-field';
         const label=document.createElement('label'); label.textContent=labelText;
         const input=document.createElement('input'); input.type='file'; input.accept='image/jpeg,image/png,image/webp';
-        const preview=document.createElement('img'); preview.className='admin-image-preview'; preview.alt='Prévia '+labelText; preview.hidden=true;
+        const preview=document.createElement('img'); preview.className='admin-image-preview '+(key==='logo'?'logo-preview':'square'); preview.alt='Prévia '+labelText; preview.hidden=true;
         const status=document.createElement('p'); status.className='admin-image-status'; status.textContent='Nenhuma imagem selecionada.';
         input.addEventListener('change',()=>{
           const file=input.files && input.files[0]; if(!file) return;
@@ -618,9 +624,18 @@ fetch('/api/config',{cache:'no-store'})
           status.textContent='Preparando imagem…';
           const reader=new FileReader(); reader.onload=()=>{
             const source=new Image(); source.onload=async()=>{
-              const maxDim=1100,scale=Math.min(1,maxDim/Math.max(source.width,source.height));
-              const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
-              canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+              const canvas=document.createElement('canvas');
+              const ctx=canvas.getContext('2d');
+              if(key!=='logo'){
+                const side=900; canvas.width=side; canvas.height=side;
+                const crop=Math.min(source.width,source.height);
+                const sx=(source.width-crop)/2, sy=(source.height-crop)/2;
+                ctx.drawImage(source,sx,sy,crop,crop,0,0,side,side);
+              }else{
+                const maxDim=1100,scale=Math.min(1,maxDim/Math.max(source.width,source.height));
+                canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+                ctx.drawImage(source,0,0,canvas.width,canvas.height);
+              }
               let dataUrl=canvas.toDataURL('image/jpeg',.78);
               if(dataUrl.length>600000)dataUrl=canvas.toDataURL('image/jpeg',.58);
               preview.src=dataUrl;preview.hidden=false;status.textContent='Enviando e salvando…';
