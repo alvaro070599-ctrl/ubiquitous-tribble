@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
   const payload = buildPix({ key: cfg.pixKey, name: cfg.pixName, city: cfg.pixCity, amount: total, txid: orderId });
   let whatsappUrl = '';
   if (cfg.whatsapp) {
-    const msg = `Olá! Fiz o Pix da rifa do casamento 💍\n\nPedido: ${orderId}\nNome: ${name}\nWhatsApp: ${phone}\nNúmeros: ${numbers.map(pad).join(', ')}\nValor: ${money(total)}\n\nSegue o comprovante:`;
+    const msg = `Olá! Fiz o Pix da ação entre irmãos 🙏\n\nPedido: ${orderId}\nNome: ${name}\nWhatsApp: ${phone}\nNúmeros: ${numbers.map(pad).join(', ')}\nValor: ${money(total)}\n\nObrigado por ajudar nessa ação entre irmãos!\n\nSegue o comprovante:`;
     whatsappUrl = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`;
   }
   return res.status(200).json({ payload, total, numbers, orderId, expiresAt: expiresAt.toISOString(), whatsappUrl });
